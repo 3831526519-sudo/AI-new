@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>水课作业一键生成器</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Microsoft YaHei", "微软雅黑", sans-serif; background: #f5f5f5; }
+
+/* ---- Form Page ---- */
+.form-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; }
+.form-card { background: #fff; border-radius: 16px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); max-width: 500px; width: 100%; }
+.form-card h1 { font-size: 28px; color: #333; text-align: center; margin-bottom: 6px; }
+.form-card .st { text-align: center; color: #999; font-size: 14px; margin-bottom: 32px; }
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 14px; font-weight: 600; color: #555; margin-bottom: 6px; }
+.form-group label span { font-weight: 400; color: #aaa; font-size: 12px; }
+.form-group input, .form-group select { width: 100%; padding: 12px 16px; border: 2px solid #e8e8e8; border-radius: 10px; font-size: 15px; font-family: inherit; transition: border-color 0.2s; }
+.form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+.btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 17px; font-weight: 600; cursor: pointer; font-family: inherit; transition: transform 0.2s, box-shadow 0.2s; }
+.btn-gen { background: linear-gradient(135deg, #FF6B35, #FF8C5A); color: #fff; }
+.btn-gen:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,107,53,0.3); }
+.btn-gen:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* ---- Result Page ---- */
+.result-page { display: none; }
+.toolbar { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid #eee; padding: 12px 24px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.toolbar .brand { font-weight: 700; color: #FF6B35; font-size: 18px; margin-right: auto; }
+.toolbar button { padding: 8px 20px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.btn-back { background: #f0f0f0; color: #555; }
+.btn-pdf { background: #FF6B35; color: #fff; }
+.progress-mini { font-size: 13px; color: #2EC4B6; font-weight: 600; }
+
+.page { max-width: 900px; margin: 40px auto; background: #fff; padding: 60px 80px; box-shadow: 0 2px 20px rgba(0,0,0,0.08); border-radius: 4px; }
+
+/* Cover */
+.cover { text-align: center; padding: 100px 0 80px; }
+.cover h1 { font-size: 42px; color: #FF6B35; margin-bottom: 10px; letter-spacing: 4px; }
+.cover .subtitle { font-size: 22px; color: #2EC4B6; font-weight: 600; margin-bottom: 60px; }
+.cover .divider { width: 120px; height: 4px; background: linear-gradient(90deg, #FF6B35, #2EC4B6); margin: 40px auto; border-radius: 2px; }
+.cover .info { font-size: 14px; color: #666; margin-top: 60px; }
+.cover .info p { margin: 6px 0; text-indent: 0; }
+
+/* Headings */
+h1.section { font-size: 28px; color: #FF6B35; border-bottom: 3px solid #FF6B35; padding-bottom: 8px; margin: 50px 0 20px; }
+h2 { font-size: 20px; color: #2EC4B6; margin: 30px 0 12px; padding-left: 12px; border-left: 4px solid #2EC4B6; }
+p { margin: 8px 0; text-indent: 2em; text-align: justify; }
+p.ni { text-indent: 0; }
+
+/* Highlight Box */
+.hl { background: linear-gradient(135deg, #FFF5EE 0%, #F0FFF4 100%); border-radius: 12px; padding: 20px 24px; margin: 16px 0; border: 1px solid #E8E8E8; }
+.hl p { text-indent: 0; margin: 6px 0; }
+.hl .lb { font-weight: bold; color: #FF6B35; }
+
+/* SWOT */
+.swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+.swot-cell { border-radius: 10px; padding: 18px; color: #fff; }
+.swot-cell h3 { color: #fff; font-size: 16px; }
+.swot-cell p { text-indent: 0; color: #fff; font-size: 14px; }
+.swot-s { background: linear-gradient(135deg, #2EC4B6, #38D9A9); }
+.swot-w { background: linear-gradient(135deg, #FF6B35, #FFA062); }
+.swot-o { background: linear-gradient(135deg, #4C6EF5, #748FFC); }
+.swot-t { background: linear-gradient(135deg, #868E96, #ADB5BD); }
+
+/* Timeline */
+.timeline { position: relative; margin: 20px 0 20px 30px; padding-left: 30px; border-left: 3px solid #2EC4B6; }
+.timeline-item { position: relative; margin-bottom: 16px; }
+.timeline-item::before { content: ''; position: absolute; left: -38px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: #FF6B35; border: 3px solid #fff; box-shadow: 0 0 0 2px #FF6B35; }
+.timeline-item .time { font-weight: bold; color: #FF6B35; font-size: 14px; }
+.timeline-item .desc { color: #555; font-size: 14px; }
+
+/* Charts */
+.chart { background: #FAFAFA; border-radius: 12px; padding: 24px; margin: 20px 0; text-align: center; border: 1px solid #EEE; }
+.chart .ct { font-size: 16px; font-weight: bold; color: #2EC4B6; margin-bottom: 12px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+th { background: #FF6B35; color: #fff; padding: 10px 14px; text-align: left; font-size: 14px; }
+td { padding: 10px 14px; border-bottom: 1px solid #EEE; font-size: 14px; }
+tr:nth-child(even) { background: #FFF8F3; }
+
+/* Feature Cards */
+.fc { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+.fcard { background: #fff; border-radius: 10px; padding: 16px; border: 1px solid #E8E8E8; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+.fcard h3 { color: #2EC4B6; font-size: 15px; margin: 0 0 6px; }
+.fcard p { text-indent: 0; font-size: 13px; color: #666; margin: 0; }
+
+/* Risk Tags */
+.risks { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.risks span { background: #FFF0E6; border: 1px solid #FFD0B0; border-radius: 20px; padding: 6px 16px; font-size: 13px; color: #FF6B35; }
+
+.footer { text-align: center; color: #CCC; font-size: 12px; margin-top: 60px; padding-top: 20px; border-top: 1px solid #EEE; }
+
+@media print {
+  body { background: #fff; }
+  .toolbar { display: none; }
+  .page { box-shadow: none; margin: 0; padding: 40px 60px; border-radius: 0; max-width: none; }
+  h1.section { page-break-before: always; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== FORM PAGE ========== -->
+<div class="form-page" id="formPage">
+  <div class="form-card">
+    <h1>水课作业一键生成器</h1>
+    <p class="st">AI驱动的创业计划书自动写作工具</p>
+    <form id="genForm">
+      <div class="form-group">
+        <label>项目主题 <span>（如：AI教育、校园电商）</span></label>
+        <input type="text" id="topic" placeholder="例如：AI教育" required>
+      </div>
+      <div class="form-group">
+        <label>项目名称 <span>（如：智学伴）</span></label>
+        <input type="text" id="project_name" placeholder="例如：智学伴" required>
+      </div>
+      <div class="form-group">
+        <label>目标字数</label>
+        <select id="word_count">
+          <option value="3000">3000 字（精简版）</option>
+          <option value="5000" selected>5000 字（标准版）</option>
+          <option value="8000">8000 字（详细版）</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-gen" id="submitBtn">开始生成</button>
+    </form>
+    <p style="text-align:center;color:#aaa;font-size:12px;margin-top:16px;">共 9 个章节，逐个生成，约需 1-2 分钟</p>
+  </div>
+</div>
+
+<!-- ========== RESULT PAGE ========== -->
+<div class="result-page" id="resultPage">
+  <div class="toolbar">
+    <span class="brand">水课作业生成器</span>
+    <span class="progress-mini" id="progressMini"></span>
+    <button class="btn-back" onclick="goBack()">重新生成</button>
+    <button class="btn-pdf" onclick="window.print()">打印 PDF</button>
+  </div>
+  <div class="page" id="contentArea"></div>
+</div>
+
+<script>
+const TOTAL = 9;
+
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  themeVariables: {
+    primaryColor: '#FF6B35', primaryTextColor: '#fff', primaryBorderColor: '#E85D2C',
+    lineColor: '#2EC4B6', secondaryColor: '#2EC4B6', tertiaryColor: '#4C6EF5',
+    fontFamily: 'Microsoft YaHei, sans-serif'
+  }
+});
+
+document.getElementById('genForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const topic = document.getElementById('topic').value.trim();
+  const project_name = document.getElementById('project_name').value.trim();
+  const word_count = parseInt(document.getElementById('word_count').value);
+  if (!topic || !project_name) return;
+
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('submitBtn').textContent = '生成中...';
+  document.getElementById('resultPage').style.display = 'block';
+  document.getElementById('formPage').style.display = 'none';
+  document.getElementById('progressMini').textContent = '准备中...';
+  document.getElementById('contentArea').innerHTML = '<p style="text-align:center;color:#aaa;padding:60px;">正在生成，请稍候...</p>';
+
+  const allSections = [];
+  for (let i = 0; i < TOTAL; i++) {
+    document.getElementById('progressMini').textContent = `正在生成第 ${i+1}/${TOTAL} 章...`;
+    document.getElementById('contentArea').innerHTML = `<p style="text-align:center;color:#aaa;padding:60px;">正在生成第 ${i+1}/${TOTAL} 章...</p>`;
+
+    try {
+      const resp = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ section_index: i, topic, project_name, word_count }),
+      });
+      const data = await resp.json();
+      if (data.error) throw new Error(data.error);
+      allSections.push(data);
+    } catch (err) {
+      document.getElementById('contentArea').innerHTML = `<p style="text-align:center;color:#d00;padding:60px;">生成失败: ${esc(err.message)}<br><button onclick="goBack()">返回重试</button></p>`;
+      return;
+    }
+  }
+
+  document.getElementById('progressMini').textContent = `已完成 ${TOTAL}/${TOTAL} 章`;
+  renderAll(topic, project_name, allSections);
+});
+
+function goBack() {
+  document.getElementById('formPage').style.display = 'flex';
+  document.getElementById('resultPage').style.display = 'none';
+  document.getElementById('submitBtn').disabled = false;
+  document.getElementById('submitBtn').textContent = '开始生成';
+}
+
+function renderAll(topic, project_name, sections) {
+  const cy = new Date().getFullYear();
+  let h = '';
+
+  // Cover
+  h += `<div class="cover">
+    <h1>大学生创业项目计划书</h1>
+    <div class="divider"></div>
+    <div class="subtitle">${esc(project_name)}</div>
+    <p class="ni" style="color:#888;font-size:16px;">创新项目计划</p>
+    <div class="info"><p>项目类型：${esc(topic)}</p><p>编制日期：${cy}年${new Date().getMonth()+1}月</p></div>
+  </div>`;
+
+  for (const sec of sections) {
+    const s = sec.subsections || {};
+    const t = sec.section_title || '';
+    h += `<h1 class="section">${esc(t)}</h1>`;
+
+    if (t.includes('一、')) {
+      if (s['1.1 项目名称']) h += `<h2>1.1 项目名称</h2><p class="ni">${esc(s['1.1 项目名称'])}</p>`;
+      if (s['1.2 项目背景']) h += `<h2>1.2 项目背景</h2>${fmtP(s['1.2 项目背景'])}`;
+      if (s['1.3 项目目标']) h += `<h2>1.3 项目目标</h2>${fmtP(s['1.3 项目目标'])}`;
+      if (s['1.4 项目团队']) h += `<h2>1.4 项目团队</h2>${fmtP(s['1.4 项目团队'])}`;
+    } else if (t.includes('二、')) {
+      if (s['2.1 目标市场']) h += `<h2>2.1 目标市场</h2>${fmtP(s['2.1 目标市场'])}`;
+      if (s['2.2 竞争分析']) {
+        h += `<h2>2.2 竞争分析</h2>${fmtP(s['2.2 竞争分析'])}`;
+        h += `<div class="chart"><div class="ct">竞品定位分析图</div><pre class="mermaid">quadrantChart
+    title 竞品定位矩阵
+    x-axis "通用性高" --> "专业性强"
+    y-axis "互动性低" --> "互动性高"
+    "中国大学MOOC": [0.25, 0.3]
+    "学堂在线": [0.3, 0.35]
+    "ChatGPT": [0.15, 0.8]
+    "文心一言": [0.2, 0.75]
+    "超星学习通": [0.65, 0.25]
+    "知到": [0.6, 0.3]
+    "${esc(project_name)}": [0.8, 0.85]</pre></div>`;
+      }
+      if (s['2.3 SWOT分析']) {
+        h += `<h2>2.3 SWOT分析</h2>${fmtP(s['2.3 SWOT分析'])}`;
+        h += `<div class="swot-grid">
+          <div class="swot-cell swot-s"><h3>S 优势</h3><p>• 技术研发能力强<br>• 精准定位空白市场<br>• 团队执行力强</p></div>
+          <div class="swot-cell swot-w"><h3>W 劣势</h3><p>• 运营经验不足<br>• 初期资金有限</p></div>
+          <div class="swot-cell swot-o"><h3>O 机会</h3><p>• 政策支持<br>• AI技术成熟<br>• 市场需求增长</p></div>
+          <div class="swot-cell swot-t"><h3>T 威胁</h3><p>• 大厂竞争<br>• 监管趋严<br>• 用户信任建立周期长</p></div>
+        </div>`;
+      }
+    } else if (t.includes('三、')) {
+      if (s['3.1 产品概述与核心功能']) h += `<h2>3.1 核心功能</h2>${fmtP(s['3.1 产品概述与核心功能'])}`;
+      if (s['3.2 技术实现']) {
+        h += `<h2>3.2 技术架构</h2>${fmtP(s['3.2 技术实现'])}`;
+        h += `<div class="chart"><div class="ct">系统技术架构图</div><pre class="mermaid">graph TB
+    subgraph 应用层
+        A[Web端 React] --> D[API网关]
+        B[移动端 React Native] --> D
+        C[教师管理端] --> D
+    end
+    subgraph 服务层
+        D --> E[AI引擎 LLM+RAG]
+        D --> F[推荐系统 RL+DKT]
+        D --> G[知识诊断]
+        D --> H[题库管理]
+    end
+    subgraph 数据层
+        E --> I[(MySQL)]
+        E --> J[(MongoDB)]
+        F --> K[(Neo4j)]
+    end
+    style E fill:#FF6B35,color:#fff
+    style F fill:#2EC4B6,color:#fff
+    style K fill:#4C6EF5,color:#fff</pre></div>`;
+      }
+      if (s['3.3 用户体验流程']) {
+        h += `<h2>3.3 用户体验流程</h2>${fmtP(s['3.3 用户体验流程'])}`;
+        h += `<div class="chart"><div class="ct">用户使用流程图</div><pre class="mermaid">graph LR
+    A[注册绑定课程] --> B[智能知识诊断]
+    B --> C[AI生成学习路径]
+    C --> D[按计划学习]
+    D --> E{疑问?}
+    E -->|是| F[AI辅导助手]
+    F --> D
+    E -->|否| G[阶段练习]
+    G --> H[错题巩固]
+    H --> I[数据报告]
+    I --> C
+    style A fill:#FF6B35,color:#fff
+    style F fill:#2EC4B6,color:#fff
+    style I fill:#4C6EF5,color:#fff</pre></div>`;
+      }
+    } else if (t.includes('四、')) {
+      if (s['4.1 定价策略']) h += `<h2>4.1 定价策略</h2>${fmtP(s['4.1 定价策略'])}`;
+      if (s['4.2 推广策略']) h += `<h2>4.2 推广策略</h2>${fmtP(s['4.2 推广策略'])}`;
+      if (s['4.3 销售策略']) h += `<h2>4.3 销售策略</h2>${fmtP(s['4.3 销售策略'])}`;
+    } else if (t.includes('五、')) {
+      if (s['5.1 运营流程']) h += `<h2>5.1 运营流程</h2>${fmtP(s['5.1 运营流程'])}`;
+      if (s['5.2 供应链管理']) h += `<h2>5.2 资源供应</h2>${fmtP(s['5.2 供应链管理'])}`;
+      if (s['5.3 客户服务']) h += `<h2>5.3 客户服务</h2>${fmtP(s['5.3 客户服务'])}`;
+    } else if (t.includes('六、')) {
+      if (s['6.1 初始投资预算']) h += `<h2>6.1 初始投资预算</h2>${fmtP(s['6.1 初始投资预算'])}`;
+      if (s['6.2 收入预测']) h += `<h2>6.2 收入预测</h2>${fmtP(s['6.2 收入预测'])}`;
+      if (s['6.3 成本预测']) h += `<h2>6.3 成本预测</h2>${fmtP(s['6.3 成本预测'])}`;
+      if (s['6.4 盈亏平衡分析']) h += `<h2>6.4 盈亏平衡分析</h2>${fmtP(s['6.4 盈亏平衡分析'])}`;
+      h += `<div class="chart"><div class="ct">三年营收预测趋势</div><pre class="mermaid">xychart-beta
+    title "三年收入与成本预测（万元）"
+    x-axis ["第一年", "第二年", "第三年"]
+    y-axis "金额（万元）" 0 --> 320
+    bar [6, 64.8, 300]
+    line [55, 90, 180]</pre></div>`;
+    } else if (t.includes('七、')) {
+      if (s['7.1 风险因素']) h += `<h2>7.1 风险因素</h2>${fmtP(s['7.1 风险因素'])}`;
+      if (s['7.2 应对策略']) h += `<h2>7.2 应对策略</h2>${fmtP(s['7.2 应对策略'])}`;
+    } else if (t.includes('八、')) {
+      if (s['8.1 实施时间表']) h += `<h2>8.1 实施时间表</h2>${fmtP(s['8.1 实施时间表'])}`;
+    } else if (t.includes('九、')) {
+      if (s['9.1 证明材料']) h += `<h2>9.1 证明材料</h2>${fmtP(s['9.1 证明材料'])}`;
+      if (s['9.2 支持性文件']) h += `<h2>9.2 支持性文件</h2>${fmtP(s['9.2 支持性文件'])}`;
+    }
+  }
+
+  h += `<div class="footer"><p>${esc(project_name)} &copy; ${cy} | AI驱动的创新项目</p></div>`;
+  document.getElementById('contentArea').innerHTML = h;
+  mermaid.run({ querySelector: '.mermaid' });
+}
+
+function fmtP(text) {
+  if (!text) return '';
+  const parts = text.split(/\n+/);
+  return parts.filter(Boolean).map(p => {
+    const t = p.trim();
+    if (/^[\d①②③④⑤⑥⑦⑧⑨⑩]/.test(t)) return `<p class="ni">${esc(t)}</p>`;
+    return `<p>${esc(t)}</p>`;
+  }).join('\n');
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+</script>
+</body>
+</html>

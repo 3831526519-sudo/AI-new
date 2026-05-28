@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>水课作业一键生成器</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "微软雅黑", sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .container { max-width: 560px; width: 100%; margin: 20px; }
+  .card { background: #fff; border-radius: 16px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+  h1 { font-size: 28px; color: #333; text-align: center; margin-bottom: 6px; }
+  .subtitle { text-align: center; color: #999; font-size: 14px; margin-bottom: 32px; }
+  .form-group { margin-bottom: 20px; }
+  label { display: block; font-size: 14px; font-weight: 600; color: #555; margin-bottom: 6px; }
+  label .hint { font-weight: 400; color: #aaa; font-size: 12px; }
+  input, select { width: 100%; padding: 12px 16px; border: 2px solid #e8e8e8; border-radius: 10px; font-size: 15px; transition: border-color 0.2s; font-family: inherit; }
+  input:focus, select:focus { outline: none; border-color: #667eea; }
+  .checkbox-group { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .checkbox-group input { width: auto; }
+  .checkbox-group label { margin-bottom: 0; font-weight: 400; }
+  .btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #FF6B35, #FF8C5A); color: #fff; border: none; border-radius: 10px; font-size: 17px; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; font-family: inherit; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,107,53,0.3); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-secondary { background: linear-gradient(135deg, #2EC4B6, #38D9A9); margin-top: 12px; }
+  .btn-secondary:hover { box-shadow: 0 6px 20px rgba(46,196,182,0.3); }
+
+  /* Progress */
+  #progress-wrap { display: none; margin-top: 24px; }
+  .progress-bar { width: 100%; height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #FF6B35, #2EC4B6); width: 0%; border-radius: 4px; transition: width 0.3s; }
+  .progress-text { text-align: center; font-size: 13px; color: #888; margin-top: 8px; }
+
+  .error-msg { background: #FFF0F0; border: 1px solid #FFD0D0; color: #D03030; padding: 12px 16px; border-radius: 8px; margin-top: 16px; font-size: 14px; display: none; }
+  .footer-text { text-align: center; color: #ccc; font-size: 12px; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>水课作业一键生成器</h1>
+    <p class="subtitle">AI驱动的创业计划书自动写作工具</p>
+
+    <form id="gen-form">
+      <div class="form-group">
+        <label>项目主题 <span class="hint">（如：AI教育、校园电商）</span></label>
+        <input type="text" id="topic" placeholder="例如：AI教育" required>
+      </div>
+      <div class="form-group">
+        <label>项目名称 <span class="hint">（如：智学伴）</span></label>
+        <input type="text" id="project_name" placeholder="例如：智学伴" required>
+      </div>
+      <div class="form-group">
+        <label>目标字数</label>
+        <select id="word_count">
+          <option value="3000">3000 字（精简版）</option>
+          <option value="5000" selected>5000 字（标准版）</option>
+          <option value="8000">8000 字（详细版）</option>
+        </select>
+      </div>
+      <div class="checkbox-group">
+        <input type="checkbox" id="gen_images">
+        <label>生成配套图片（用户流程、架构图、SWOT图）</label>
+      </div>
+      <button type="submit" class="btn" id="submit-btn">开始生成</button>
+    </form>
+
+    <div id="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <p class="progress-text" id="progress-text">准备中...</p>
+    </div>
+
+    <div class="error-msg" id="error-msg"></div>
+  </div>
+  <p class="footer-text">Powered by DeepSeek AI</p>
+</div>
+
+<script>
+const form = document.getElementById('gen-form');
+const btn = document.getElementById('submit-btn');
+const progressWrap = document.getElementById('progress-wrap');
+const progressFill = document.getElementById('progress-fill');
+const progressText = document.getElementById('progress-text');
+const errorMsg = document.getElementById('error-msg');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const topic = document.getElementById('topic').value.trim();
+  const project_name = document.getElementById('project_name').value.trim();
+  const word_count = document.getElementById('word_count').value;
+  const gen_images = document.getElementById('gen_images').checked;
+
+  if (!topic || !project_name) return;
+
+  btn.disabled = true;
+  btn.textContent = '生成中...';
+  progressWrap.style.display = 'block';
+  errorMsg.style.display = 'none';
+  progressFill.style.width = '0%';
+
+  try {
+    const resp = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, project_name, word_count: parseInt(word_count), gen_images }),
+    });
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        try {
+          const data = JSON.parse(line.slice(6));
+          if (data.type === 'section') {
+            const pct = Math.round((data.idx / data.total) * 100);
+            progressFill.style.width = pct + '%';
+            progressText.textContent = '正在生成: ' + data.title + ' (' + data.idx + '/' + data.total + ')';
+          } else if (data.type === 'complete') {
+            progressFill.style.width = '100%';
+            progressText.textContent = '生成完成！正在跳转...';
+            setTimeout(() => {
+              window.location.href = '/result?project_name=' + encodeURIComponent(data.project_name);
+            }, 500);
+          }
+        } catch (e) {}
+      }
+    }
+  } catch (err) {
+    errorMsg.style.display = 'block';
+    errorMsg.textContent = '生成失败: ' + err.message;
+    btn.disabled = false;
+    btn.textContent = '重新生成';
+  }
+});
+</script>
+</body>
+</html>

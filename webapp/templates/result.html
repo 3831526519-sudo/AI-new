@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>创业计划书 - AI生成</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  @page { size: A4; margin: 2cm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "微软雅黑", sans-serif; color: #333; line-height: 1.8; background: #f5f5f5; }
+  .toolbar { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid #eee; padding: 12px 24px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .toolbar .brand { font-weight: 700; color: #FF6B35; font-size: 18px; margin-right: auto; }
+  .toolbar button { padding: 8px 20px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .btn-pdf { background: #FF6B35; color: #fff; }
+  .btn-pdf:hover { background: #E85D2C; }
+  .btn-back { background: #f0f0f0; color: #555; }
+  .btn-back:hover { background: #e0e0e0; }
+
+  .page { max-width: 900px; margin: 40px auto; background: #fff; padding: 60px 80px; box-shadow: 0 2px 20px rgba(0,0,0,0.08); border-radius: 4px; }
+
+  /* Cover */
+  .cover { text-align: center; padding: 100px 0 80px; }
+  .cover h1 { font-size: 42px; color: #FF6B35; margin-bottom: 10px; letter-spacing: 4px; }
+  .cover .subtitle { font-size: 22px; color: #2EC4B6; font-weight: 600; margin-bottom: 60px; }
+  .cover .divider { width: 120px; height: 4px; background: linear-gradient(90deg, #FF6B35, #2EC4B6); margin: 40px auto; border-radius: 2px; }
+  .cover .info { font-size: 14px; color: #666; margin-top: 60px; }
+  .cover .info p { margin: 6px 0; text-indent: 0; }
+
+  /* Headings */
+  h1.section { font-size: 28px; color: #FF6B35; border-bottom: 3px solid #FF6B35; padding-bottom: 8px; margin: 50px 0 20px; }
+  h2 { font-size: 20px; color: #2EC4B6; margin: 30px 0 12px; padding-left: 12px; border-left: 4px solid #2EC4B6; }
+  h3 { font-size: 16px; color: #5B8C5A; margin: 20px 0 8px; }
+  p { margin: 8px 0; text-indent: 2em; text-align: justify; }
+  p.no-indent { text-indent: 0; }
+  strong { color: #FF6B35; }
+
+  /* Highlight Box */
+  .highlight-box { background: linear-gradient(135deg, #FFF5EE 0%, #F0FFF4 100%); border-radius: 12px; padding: 20px 24px; margin: 16px 0; border: 1px solid #E8E8E8; }
+  .highlight-box p { text-indent: 0; margin: 6px 0; }
+  .highlight-box .label { font-weight: bold; color: #FF6B35; }
+
+  /* SWOT Grid */
+  .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  .swot-cell { border-radius: 10px; padding: 18px; color: #fff; }
+  .swot-cell h3 { margin-top: 0; color: #fff; font-size: 16px; }
+  .swot-cell p { text-indent: 0; color: #fff; font-size: 14px; }
+  .swot-s { background: linear-gradient(135deg, #2EC4B6, #38D9A9); }
+  .swot-w { background: linear-gradient(135deg, #FF6B35, #FFA062); }
+  .swot-o { background: linear-gradient(135deg, #4C6EF5, #748FFC); }
+  .swot-t { background: linear-gradient(135deg, #868E96, #ADB5BD); }
+
+  /* Timeline */
+  .timeline { position: relative; margin: 20px 0 20px 30px; padding-left: 30px; border-left: 3px solid #2EC4B6; }
+  .timeline-item { position: relative; margin-bottom: 20px; }
+  .timeline-item::before { content: ''; position: absolute; left: -38px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: #FF6B35; border: 3px solid #fff; box-shadow: 0 0 0 2px #FF6B35; }
+  .timeline-item .time { font-weight: bold; color: #FF6B35; font-size: 14px; }
+  .timeline-item .desc { color: #555; font-size: 14px; }
+
+  /* Charts */
+  .chart-container { background: #FAFAFA; border-radius: 12px; padding: 24px; margin: 20px 0; text-align: center; border: 1px solid #EEE; }
+  .chart-container .chart-title { font-size: 16px; font-weight: bold; color: #2EC4B6; margin-bottom: 12px; }
+  .mermaid { display: flex; justify-content: center; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; border-radius: 8px; overflow: hidden; }
+  th { background: linear-gradient(135deg, #FF6B35, #FFA062); color: #fff; padding: 10px 14px; text-align: left; font-size: 14px; }
+  td { padding: 10px 14px; border-bottom: 1px solid #EEE; font-size: 14px; }
+  tr:nth-child(even) { background: #FFF8F3; }
+  .total-row td { font-weight: bold; background: #FFF0E6; color: #FF6B35; }
+
+  /* Feature Cards */
+  .feature-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+  .feature-card { background: #fff; border-radius: 10px; padding: 16px; border: 1px solid #E8E8E8; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .feature-card h3 { color: #2EC4B6; font-size: 15px; margin: 0 0 6px; }
+  .feature-card p { text-indent: 0; font-size: 13px; color: #666; margin: 0; }
+
+  /* Risk Tags */
+  .risk-tags { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+  .risk-tag { background: #FFF0E6; border: 1px solid #FFD0B0; border-radius: 20px; padding: 6px 16px; font-size: 13px; color: #FF6B35; font-weight: 500; }
+
+  /* Footer */
+  .footer { text-align: center; color: #CCC; font-size: 12px; margin-top: 60px; padding-top: 20px; border-top: 1px solid #EEE; }
+
+  /* Loading */
+  #loading { text-align: center; padding: 80px; color: #aaa; font-size: 16px; }
+
+  /* Print */
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .page { box-shadow: none; margin: 0; padding: 40px 60px; border-radius: 0; max-width: none; }
+    h1.section { page-break-before: always; }
+    h1.section:first-of-type { page-break-before: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span class="brand">水课作业生成器</span>
+  <button class="btn-back" onclick="window.location.href='/'">重新生成</button>
+  <button class="btn-pdf" onclick="downloadPDF()">下载 PDF</button>
+</div>
+
+<div class="page" id="content-area">
+  <div id="loading">正在加载生成结果...</div>
+</div>
+
+<script>
+const projectName = new URLSearchParams(window.location.search).get('project_name') || '';
+
+function parseSections(data) {
+  const s = data.sections || {};
+  // Map placeholders to structured sections matching the template layout
+  const sections = [];
+
+  // Section definitions matching generator.py
+  const defs = [
+    { title: "一、项目概述", placeholders: ["（在此填写项目名称）","（描述项目产生的背景、市场需求、目标用户等）","（明确项目要达成的目标和预期成果）","（介绍团队成员及其背景、职责分工）"] },
+    { title: "二、市场分析", placeholders: ["（描述目标市场的规模、用户特征、市场趋势等）","（分析竞争对手的优势、劣势，以及市场定位）","（列出项目的优势、劣势、机会和威胁）"] },
+    { title: "三、产品/服务介绍", placeholders: ["（详细描述产品或服务的功能、特点、创新点等）","（说明产品或服务的技术基础、研发进度、技术难点及解决方案）","（描述用户使用产品或服务的体验流程和预期效果）"] },
+    { title: "四、营销策略", placeholders: ["（说明产品的定价原则、价格区间、价格优势等）","（描述产品或服务的推广方式、渠道、预期效果等）","（介绍销售模式、合作伙伴、销售目标等）"] },
+    { title: "五、运营计划", placeholders: ["（描述产品生产或服务提供的流程、时间表、质量控制等）","（说明供应链的构建、管理、优化等）","（介绍客户服务的策略、流程、团队等）"] },
+    { title: "六、财务计划", placeholders: ["（列出项目启动所需的初始投资明细及预算）","（提供未来几年的收入预测，包括销售量、单价等）","（提供未来几年的成本预测，包括固定成本和变动成本）","（计算并分析盈亏平衡点，预测盈利时间）"] },
+    { title: "七、风险评估与应对", placeholders: ["（列出可能面临的主要风险因素）","（针对每个风险因素提出相应的应对措施）"] },
+    { title: "八、项目实施时间表", placeholders: ["（提供项目从启动到完成的详细时间表，包括关键里程碑）"] },
+    { title: "九、附录", placeholders: ["（如市场调研报告、技术专利证书、团队成员简历等）","（如财务报表、合作协议、法律文件等）"] },
+  ];
+
+  return { projectName: data.project_name, topic: data.topic, sections: defs.map(d => ({
+    title: d.title,
+    contents: d.placeholders.map(p => s[p] || '').filter(Boolean),
+  }))};
+}
+
+function render(data) {
+  const { projectName, topic, sections } = parseSections(data);
+  const currentYear = new Date().getFullYear();
+
+  let html = '';
+
+  // Cover
+  html += `<div class="cover">
+    <h1>大学生创业项目计划书</h1>
+    <div class="divider"></div>
+    <div class="subtitle">${esc(projectName)}</div>
+    <p class="no-indent" style="color:#888;font-size:16px;">创新项目计划</p>
+    <div class="info">
+      <p>项目类型：${esc(topic)}</p>
+      <p>编制日期：${currentYear}年${new Date().getMonth()+1}月</p>
+    </div>
+  </div>`;
+
+  // Render each section based on its title patterns
+  for (const sec of sections) {
+    html += `<h1 class="section">${esc(sec.title)}</h1>`;
+
+    if (sec.title.includes("一、")) {
+      // Project Overview
+      if (sec.contents[0]) html += `<h2>1.1 项目名称</h2><p class="no-indent">${esc(sec.contents[0])}</p>`;
+      if (sec.contents[1]) html += `<h2>1.2 项目背景</h2>${fmtParagraphs(sec.contents[1])}`;
+      if (sec.contents[2]) html += `<h2>1.3 项目目标</h2>${fmtParagraphs(sec.contents[2])}`;
+      if (sec.contents[3]) html += `<h2>1.4 项目团队</h2>${fmtParagraphs(sec.contents[3])}`;
+    } else if (sec.title.includes("二、")) {
+      // Market Analysis
+      if (sec.contents[0]) html += `<h2>2.1 目标市场</h2>${fmtParagraphs(sec.contents[0])}`;
+      if (sec.contents[1]) {
+        html += `<h2>2.2 竞争分析</h2>${fmtParagraphs(sec.contents[1])}`;
+        html += renderChart("quadrantChart", "竞品定位分析图", `quadrantChart
+    title 竞品定位矩阵
+    x-axis "通用性高" --> "专业性强"
+    y-axis "互动性低" --> "互动性高"
+    "中国大学MOOC": [0.25, 0.3]
+    "学堂在线": [0.3, 0.35]
+    "ChatGPT": [0.15, 0.8]
+    "文心一言": [0.2, 0.75]
+    "超星学习通": [0.65, 0.25]
+    "知到": [0.6, 0.3]
+    "${esc(projectName)}": [0.8, 0.85]`);
+      }
+      if (sec.contents[2]) {
+        html += `<h2>2.3 SWOT分析</h2>${fmtParagraphs(sec.contents[2])}`;
+        html += renderSWOT();
+      }
+    } else if (sec.title.includes("三、")) {
+      // Product/Service
+      if (sec.contents[0]) html += `<h2>3.1 核心功能模块</h2>${fmtParagraphs(sec.contents[0])}`;
+      if (sec.contents[1]) {
+        html += `<h2>3.2 技术架构</h2>${fmtParagraphs(sec.contents[1])}`;
+        html += renderChart("graph TB", "系统技术架构图", `graph TB
+    subgraph 应用层
+        A[Web端 React] --> D[API网关]
+        B[移动端 React Native] --> D
+        C[教师管理端] --> D
+    end
+    subgraph 服务层
+        D --> E[AI辅导引擎 LLM+RAG]
+        D --> F[学习路径推荐 RL+DKT]
+        D --> G[知识诊断服务]
+        D --> H[题库管理服务]
+    end
+    subgraph 数据层
+        E --> I[(MySQL 用户数据)]
+        E --> J[(MongoDB 题库知识)]
+        F --> K[(Neo4j 知识图谱)]
+        G --> I
+        H --> J
+    end
+    style E fill:#FF6B35,color:#fff
+    style F fill:#2EC4B6,color:#fff
+    style K fill:#4C6EF5,color:#fff`);
+      }
+      if (sec.contents[2]) {
+        html += `<h2>3.3 用户体验流程</h2>${fmtParagraphs(sec.contents[2])}`;
+        html += renderChart("graph LR", "用户使用流程图", `graph LR
+    A[注册绑定课程] --> B[智能知识诊断]
+    B --> C[AI生成学习路径]
+    C --> D[按计划学习]
+    D --> E{遇到疑问?}
+    E -->|是| F[AI辅导助手]
+    F --> D
+    E -->|否| G[阶段练习]
+    G --> H[错题巩固]
+    H --> I[查看数据报告]
+    I --> C
+    style A fill:#FF6B35,color:#fff
+    style F fill:#2EC4B6,color:#fff
+    style I fill:#4C6EF5,color:#fff`);
+      }
+    } else if (sec.title.includes("四、")) {
+      if (sec.contents[0]) html += `<h2>4.1 定价策略</h2>${fmtParagraphs(sec.contents[0])}`;
+      if (sec.contents[1]) html += `<h2>4.2 推广策略</h2>${fmtParagraphs(sec.contents[1])}`;
+      if (sec.contents[2]) html += `<h2>4.3 销售策略</h2>${fmtParagraphs(sec.contents[2])}`;
+    } else if (sec.title.includes("五、")) {
+      if (sec.contents[0]) html += `<h2>5.1 运营流程</h2>${fmtParagraphs(sec.contents[0])}`;
+      if (sec.contents[1]) html += `<h2>5.2 资源供应</h2>${fmtParagraphs(sec.contents[1])}`;
+      if (sec.contents[2]) html += `<h2>5.3 客户服务</h2>${fmtParagraphs(sec.contents[2])}`;
+    } else if (sec.title.includes("六、")) {
+      if (sec.contents[0]) html += `<h2>6.1 初始投资预算</h2>${fmtParagraphs(sec.contents[0])}`;
+      if (sec.contents[1]) html += `<h2>6.2 收入预测</h2>${fmtParagraphs(sec.contents[1])}`;
+      if (sec.contents[2]) html += `<h2>6.3 成本预测</h2>${fmtParagraphs(sec.contents[2])}`;
+      if (sec.contents[3]) html += `<h2>6.4 盈亏平衡分析</h2>${fmtParagraphs(sec.contents[3])}`;
+      html += renderChart("xychart-beta", "三年营收预测趋势", `xychart-beta
+    title "三年收入与成本预测（万元）"
+    x-axis ["第一年", "第二年", "第三年"]
+    y-axis "金额（万元）" 0 --> 320
+    bar [6, 64.8, 300]
+    line [55, 90, 180]`);
+    } else if (sec.title.includes("七、")) {
+      if (sec.contents[0]) html += `<h2>7.1 风险因素</h2>${fmtParagraphs(sec.contents[0])}`;
+      if (sec.contents[1]) html += `<h2>7.2 应对策略</h2>${fmtParagraphs(sec.contents[1])}`;
+    } else if (sec.title.includes("八、")) {
+      if (sec.contents[0]) html += `<h2>8.1 实施时间表</h2>${fmtParagraphs(sec.contents[0])}`;
+    } else if (sec.title.includes("九、")) {
+      if (sec.contents[0]) html += `<h2>9.1 证明材料</h2>${fmtParagraphs(sec.contents[0])}`;
+      if (sec.contents[1]) html += `<h2>9.2 支持性文件</h2>${fmtParagraphs(sec.contents[1])}`;
+    }
+  }
+
+  html += `<div class="footer"><p>${esc(projectName)} © ${currentYear} | AI驱动的创新项目</p></div>`;
+  return html;
+}
+
+function fmtParagraphs(text) {
+  if (!text) return '';
+  // Split by double newline or single newline into paragraphs
+  const parts = text.split(/\n\n|(?<!\n)\n(?!\n)/);
+  return parts.filter(Boolean).map(p => {
+    const trimmed = p.trim();
+    if (!trimmed) return '';
+    // Don't indent lines that look like lists or special
+    if (/^[①②③④⑤⑥⑦⑧⑨⑩\d+\.\-\•]/.test(trimmed)) {
+      return `<p class="no-indent">${esc(trimmed)}</p>`;
+    }
+    return `<p>${esc(trimmed)}</p>`;
+  }).join('\n');
+}
+
+function renderChart(type, title, code) {
+  return `<div class="chart-container">
+    <div class="chart-title">${esc(title)}</div>
+    <pre class="mermaid">${esc(code)}</pre>
+  </div>`;
+}
+
+function renderSWOT() {
+  return `<div class="swot-grid">
+    <div class="swot-cell swot-s"><h3>S 优势</h3><p>• 技术研发能力<br>• 精准定位细分市场<br>• 团队执行力强<br>• 成本结构优化</p></div>
+    <div class="swot-cell swot-w"><h3>W 劣势</h3><p>• 运营经验不足<br>• 初期资金有限<br>• 品牌知名度低</p></div>
+    <div class="swot-cell swot-o"><h3>O 机会</h3><p>• 政策支持<br>• AI技术成熟<br>• 市场需求增长</p></div>
+    <div class="swot-cell swot-t"><h3>T 威胁</h3><p>• 竞争加剧<br>• 监管趋严<br>• 用户信任建立周期长</p></div>
+  </div>`;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function loadResult() {
+  try {
+    const resp = await fetch('/api/result/' + encodeURIComponent(projectName));
+    if (!resp.ok) throw new Error('Result not found');
+    const data = await resp.json();
+    document.getElementById('content-area').innerHTML = render(data);
+    // Render mermaid charts
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      themeVariables: {
+        primaryColor: '#FF6B35',
+        primaryTextColor: '#fff',
+        primaryBorderColor: '#E85D2C',
+        lineColor: '#2EC4B6',
+        secondaryColor: '#2EC4B6',
+        tertiaryColor: '#4C6EF5',
+        fontFamily: 'Microsoft YaHei, sans-serif',
+      }
+    });
+    await mermaid.run({ querySelector: '.mermaid' });
+  } catch (err) {
+    document.getElementById('content-area').innerHTML = '<div id="loading" style="color:#d00;">加载失败: ' + esc(err.message) + '<br><a href="/">返回首页</a></div>';
+  }
+}
+
+async function downloadPDF() {
+  const html = document.getElementById('content-area').innerHTML;
+  try {
+    const resp = await fetch('/api/pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ html }),
+    });
+    if (!resp.ok) throw new Error('PDF generation failed');
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = (projectName || 'plan') + '_创业计划书.pdf';
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    alert('PDF导出失败: ' + err.message);
+  }
+}
+
+loadResult();
+</script>
+</body>
+</html>
